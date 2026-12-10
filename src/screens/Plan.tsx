@@ -4,7 +4,7 @@ import { useStore } from '../lib/store';
 import { goalMonthly, monthsFromNow, payoffMonths, potMonthly, potOnTrack } from '../lib/calc';
 import { fmtShort, today, fromISO } from '../lib/dates';
 import { num, rand, uid } from '../lib/money';
-import { BudgieCard, Chips, Empty, Field, Icon, Progress, Sheet, Status } from '../components/ui';
+import { BudgieCard, Chips, DateField, Empty, Field, Icon, Progress, Sheet, Status } from '../components/ui';
 import { TrailMini } from '../components/Trail';
 
 type Tab = 'goals' | 'pots' | 'debt';
@@ -125,7 +125,7 @@ export default function Plan() {
               <Field label="Target (R)"><input inputMode="decimal" value={f.a} onChange={(e) => setF({ ...f, a: e.target.value })} /></Field>
               <Field label="Saved so far (R)"><input inputMode="decimal" value={f.b} onChange={(e) => setF({ ...f, b: e.target.value })} placeholder="0" /></Field>
             </div>
-            <Field label={sheet === 'pots' ? 'Due date' : 'Target date (optional)'}><input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
+            <DateField label={sheet === 'pots' ? 'Due date' : 'Target date (optional)'} value={f.date} onChange={(v) => setF({ ...f, date: v })} />
             {sheet === 'goals' && f.date && num(f.a) > 0 && <p className="small muted">That's about {rand(goalMonthly({ id: '', name: '', target: num(f.a), saved: num(f.b), targetDate: f.date, createdAt: today(), history: [] }))} a month.</p>}
           </>
         )}

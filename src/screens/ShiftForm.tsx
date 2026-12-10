@@ -5,7 +5,7 @@ import type { Shift } from '../lib/types';
 import { endFrom, shiftHours, shiftPatterns } from '../lib/calc';
 import { hrs, num, rand, uid } from '../lib/money';
 import { addDays, fromISO, monthEnd, monthStart, today, toISO } from '../lib/dates';
-import { Back, Chips, Field, Icon, useToast } from '../components/ui';
+import { Back, Chips, DateField, Field, Icon, useToast } from '../components/ui';
 
 type Mode = 'one' | 'many';
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -130,7 +130,7 @@ export default function ShiftForm() {
 
       {mode === 'one' ? (
         <>
-          <Field label="Date"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+          <DateField label="Date" value={date} onChange={setDate} />
           {shiftFields}
           <details className="card" open={!!existingExtra}>
             <summary style={{ fontWeight: 700, cursor: 'pointer' }}>Commission or tips on this day</summary>
@@ -191,7 +191,7 @@ export default function ShiftForm() {
 
           {picked.length > 0 && (
             <div className="card card--soft row row--between" style={{ flexDirection: 'row' }}>
-              <span>{fresh.length} day{fresh.length === 1 ? '' : 's'} · {hrs(fresh.length * lenH)}</span>
+              <span>{fresh.length} day{fresh.length === 1 ? '' : 's'} · {hrs(fresh.length * lenH)}<br /><span className="small muted">{fresh.map((d) => `${DOW[fromISO(d).getDay()]} ${fromISO(d).getDate()}`).join(', ')}</span></span>
               <strong className="money">{rand(fresh.length * pay)}</strong>
             </div>
           )}

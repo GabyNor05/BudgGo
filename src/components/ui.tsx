@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Budgie } from '../budgie/Budgie';
+import { fromISO, today } from '../lib/dates';
 import type { Pose } from '../budgie/budgie.config';
 
 const PATHS: Record<string, string> = {
@@ -114,4 +115,20 @@ export function useToast() {
 
 export function Empty({ pose = 'empty' as Pose, title, children }: { pose?: Pose; title: string; children?: ReactNode }) {
   return <div className="empty"><Budgie pose={pose} size={150} blob /><h3>{title}</h3>{children}</div>;
+}
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** Date input that also spells out the day ("Saturday, 12 December") so it's easy to check you picked the right one. */
+export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const d = value ? fromISO(value) : null;
+  const rel = value === today() ? 'Today · ' : '';
+  return (
+    <label className="field">
+      <span className="label">{label}</span>
+      <input type="date" value={value} onChange={(e) => onChange(e.target.value)} />
+      {d && <strong className="date-check" aria-live="polite">{rel}{WEEKDAYS[d.getDay()]}, {d.getDate()} {MONTHS_LONG[d.getMonth()]} {d.getFullYear()}</strong>}
+    </label>
+  );
 }

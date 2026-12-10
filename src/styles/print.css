@@ -78,3 +78,14 @@
   .ts-page { box-shadow: none; zoom: 1 !important; margin: 0; width: 210mm; min-height: 297mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Light pink accents (Melon / Cupid Pink — decorative only, never text) */
+.ts-table .ts-col-comm { background: rgba(229,169,169,.18); }
+.ts-table thead .ts-col-comm { background: var(--melon); color: var(--ink); }
+.ts-table tfoot .ts-col-comm { background: var(--melon); color: var(--ink); }
+.ts-band { border-bottom: 2.5mm solid var(--melon); }
+.ts-approve { border-color: var(--melon); border-width: 1.5pt; background: rgba(229,169,169,.08); }
+.ts-classic .ts-info { border-color: var(--melon); }
+.ts-minimal .ts-bigtotals div:last-child b { border-bottom: 2pt solid var(--melon); }
+.ts-page .ts-table thead th.ts-col-comm, .ts-page .ts-table tfoot td.ts-col-comm { background: var(--melon); color: var(--ink); }
+.ts-page .ts-table tbody tr td.ts-col-comm { background: rgba(229,169,169,.18); }

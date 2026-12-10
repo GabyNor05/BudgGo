@@ -46,7 +46,7 @@ const initial = {
   spends: [] as Spend[],
   decisions: [] as Decision[],
   exportPrefs: {
-    period: 'week', from: today(), to: today(), jobIds: [], includeTimes: true, includeEarnings: true,
+    period: 'week', from: today(), to: today(), jobIds: [], includeTimes: true, includeBreaks: true, includeEarnings: true,
     signature: false, logo: true, template: 'classic', managerName: ''
   } as ExportPrefs
 };

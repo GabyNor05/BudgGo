@@ -41,43 +41,44 @@ const buildLines = (list: Shift[], extras: Extra[], jobs: Job[]): Line[] => {
 };
 
 function Table({ lines, jobs, p, showJob }: { lines: Line[]; jobs: Job[]; p: ExportPrefs; showJob: boolean }) {
+  // Columns appear only when chosen AND useful: no breaks taken → no Break column; no commission → no Commission column.
+  const showBreak = p.includeTimes && p.includeBreaks !== false && lines.some((l) => (l.breakMin ?? 0) > 0);
   const hasComm = p.includeEarnings && lines.some((l) => l.commission > 0);
+  const timeCols = p.includeTimes ? (showBreak ? 3 : 2) : 0;
   const sum = (k: 'hours' | 'pay' | 'commission') => lines.reduce((a, l) => a + l[k], 0);
-  const lead = 1 + (showJob ? 1 : 0) + (p.includeTimes ? 3 : 0);
+  const lead = 1 + (showJob ? 1 : 0) + timeCols;
   return (
     <table className="ts-table">
       <thead>
         <tr>
           <th>Date</th>
           {showJob && <th>Job</th>}
-          {p.includeTimes && <><th>Start</th><th>End</th><th>Break</th></>}
+          {p.includeTimes && <><th>Start</th><th>End</th></>}
+          {showBreak && <th>Break</th>}
           <th className="r">Hours</th>
-          {p.includeEarnings && <th className="r">Pay</th>}
-          {hasComm && <th className="r">Commission</th>}
+          {hasComm && <th className="r ts-col-comm">Commission</th>}
           {p.includeEarnings && <th className="r ts-col-total">Total</th>}
         </tr>
       </thead>
       <tbody>
         {lines.map((l) => (
           <tr key={l.key}>
-            <td>{fmtDay(l.date)}{l.commission > 0 && l.note ? <span className="ts-note">{l.note}</span> : null}</td>
+            <td>{fmtDay(l.date)}{(l.commission > 0 && l.note) || (!l.start && !timeCols) ? <span className="ts-note">{l.note ?? l.label}</span> : null}</td>
             {showJob && <td>{jobs.find((j) => j.id === l.jobId)?.name}</td>}
-            {p.includeTimes && (l.start
-              ? <><td>{l.start}</td><td>{l.end}</td><td>{l.breakMin ? `${l.breakMin} min` : '–'}</td></>
-              : <td colSpan={3} className="ts-muted">{l.label}</td>)}
+            {timeCols > 0 && (l.start
+              ? <><td>{l.start}</td><td>{l.end}</td>{showBreak && <td>{l.breakMin ? `${l.breakMin} min` : '–'}</td>}</>
+              : <td colSpan={timeCols} className="ts-muted">{l.label}</td>)}
             <td className="r">{l.hours ? fixed(l.hours) : '–'}</td>
-            {p.includeEarnings && <td className="r">{l.pay ? rand(l.pay, true) : '–'}</td>}
-            {hasComm && <td className="r">{l.commission ? rand(l.commission, true) : '–'}</td>}
+            {hasComm && <td className="r ts-col-comm">{l.commission ? rand(l.commission, true) : '–'}</td>}
             {p.includeEarnings && <td className="r ts-col-total">{rand(l.pay + l.commission, true)}</td>}
           </tr>
         ))}
       </tbody>
       <tfoot>
         <tr>
-          <td colSpan={lead}>Total · {lines.filter((l) => l.start).length} shift{lines.filter((l) => l.start).length === 1 ? '' : 's'}</td>
+          <td colSpan={lead}>Total</td>
           <td className="r">{fixed(sum('hours'))}</td>
-          {p.includeEarnings && <td className="r">{rand(sum('pay'), true)}</td>}
-          {hasComm && <td className="r">{rand(sum('commission'), true)}</td>}
+          {hasComm && <td className="r ts-col-comm">{rand(sum('commission'), true)}</td>}
           {p.includeEarnings && <td className="r ts-col-total">{rand(sum('pay') + sum('commission'), true)}</td>}
         </tr>
       </tfoot>
@@ -172,7 +173,7 @@ export default function PrintTimesheet() {
         <div className="ts-strip">
           <div><small>Employee</small><b>{name}</b></div>
           {rateLabel && p.includeEarnings && <div><small>Rate</small><b>{rateLabel}</b></div>}
-          <div><small>Hours</small><b>{fixed(t.hours)} h · {list.length} shifts</b></div>
+          <div><small>Hours</small><b>{fixed(t.hours)} h</b></div>
           {p.includeEarnings && t.commission > 0 && <div><small>Commission</small><b>{rand(t.commission)}</b></div>}
           {p.includeEarnings && <div className="ts-strip-total"><small>Total due</small><b>{rand(t.total)}</b></div>}
         </div>
@@ -198,7 +199,7 @@ export default function PrintTimesheet() {
         <div className="ts-tiles">
           <div><small>Total hours</small><b>{fixed(t.hours)}</b></div>
           {p.includeEarnings && <div className="melon"><small>Total earned{t.commission ? ' (incl. commission)' : ''}</small><b>{rand(t.total)}</b></div>}
-          <div><small>Shifts</small><b>{list.length}</b></div>
+          {p.includeEarnings && t.commission > 0 && <div><small>Commission</small><b>{rand(t.commission)}</b></div>}
         </div>
         <table className="ts-week">
           <thead><tr><th>Week</th>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <th key={d}>{d}</th>)}<th className="r">Hours</th></tr></thead>

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../lib/store';
 import type { Period, Template } from '../lib/types';
-import { Back, Chips, Field } from '../components/ui';
+import { Back, Chips, DateField, Field } from '../components/ui';
 import { periodRange } from './PrintTimesheet';
 import { extrasIn, shiftsIn, totals } from '../lib/calc';
 import { fmtRange } from '../lib/dates';
@@ -28,10 +28,10 @@ export default function ExportTimesheet() {
       <Chips<Period> label="Period" value={p.period} onChange={(v) => set({ period: v })}
         options={[{ value: 'week', label: 'This week' }, { value: 'month', label: 'This month' }, { value: 'custom', label: 'Custom dates' }, { value: 'all', label: 'Everything' }]} />
       {p.period === 'custom' && (
-        <div className="fields">
-          <Field label="From"><input type="date" value={p.from} onChange={(e) => set({ from: e.target.value })} /></Field>
-          <Field label="To"><input type="date" value={p.to} onChange={(e) => set({ to: e.target.value })} /></Field>
-        </div>
+        <>
+          <DateField label="From" value={p.from} onChange={(v) => set({ from: v })} />
+          <DateField label="To" value={p.to} onChange={(v) => set({ to: v })} />
+        </>
       )}
 
       {jobs.length > 1 && (
@@ -44,8 +44,9 @@ export default function ExportTimesheet() {
 
       <span className="eyebrow">Include</span>
       <div className="stack" style={{ gap: 0 }}>
-        <label className="check"><input type="checkbox" checked={p.includeTimes} onChange={(e) => set({ includeTimes: e.target.checked })} /> Start and end times per shift</label>
-        <label className="check"><input type="checkbox" checked={p.includeEarnings} onChange={(e) => set({ includeEarnings: e.target.checked })} /> Earnings and totals</label>
+        <label className="check"><input type="checkbox" checked={p.includeTimes} onChange={(e) => set({ includeTimes: e.target.checked })} /> Start and end times</label>
+        {p.includeTimes && <label className="check"><input type="checkbox" checked={p.includeBreaks !== false} onChange={(e) => set({ includeBreaks: e.target.checked })} /> Breaks {!list.some((s) => s.breakMin > 0) && <span className="small muted">(none this period, so it's hidden)</span>}</label>}
+        <label className="check"><input type="checkbox" checked={p.includeEarnings} onChange={(e) => set({ includeEarnings: e.target.checked })} /> Amounts (commission and totals)</label>
         <label className="check"><input type="checkbox" checked={p.signature} onChange={(e) => set({ signature: e.target.checked })} /> Signature lines (you + manager)</label>
         <label className="check"><input type="checkbox" checked={p.logo} onChange={(e) => set({ logo: e.target.checked })} /> Show BudgGo logo</label>
       </div>
@@ -57,7 +58,7 @@ export default function ExportTimesheet() {
 
       <div className="card card--soft">
         <strong>{fmtRange(from, to)}</strong>
-        <span className="small muted">{list.length} shift{list.length === 1 ? '' : 's'} · {hrs(t.hours)} · {rand(t.pay)}{t.commission ? ` + ${rand(t.commission)} commission` : ''} = <b>{rand(t.total)}</b></span>
+        <span className="small muted">{hrs(t.hours)} · {rand(t.pay)}{t.commission ? ` + ${rand(t.commission)} commission` : ''} = <b>{rand(t.total)}</b></span>
       </div>
 
       <button className="btn btn--primary btn--block" disabled={!list.length && !ex.length} onClick={() => nav('/print')}>Preview and print / save PDF</button>

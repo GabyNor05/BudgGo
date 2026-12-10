@@ -45,6 +45,8 @@ export interface ExportPrefs {
   to: string;
   jobIds: string[]; // empty = all jobs
   includeTimes: boolean;
+  /** Break column. Hidden automatically when no breaks were taken in the period. */
+  includeBreaks?: boolean;
   includeEarnings: boolean;
   signature: boolean;
   logo: boolean;

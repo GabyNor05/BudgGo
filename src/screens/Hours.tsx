@@ -4,7 +4,7 @@ import { useStore } from '../lib/store';
 import { extrasIn, shiftHours, shiftPay, shiftsIn, totals } from '../lib/calc';
 import { addDays, dayName, fmtRange, fromISO, today, weekEnd, weekStart } from '../lib/dates';
 import { hrs, num, rand, uid } from '../lib/money';
-import { Chips, Empty, Field, Icon, Sheet } from '../components/ui';
+import { Chips, DateField, Empty, Field, Icon, Sheet } from '../components/ui';
 
 export default function Hours() {
   const nav = useNavigate();
@@ -81,10 +81,8 @@ export default function Hours() {
       <p className="small muted center">Print it, save it as a PDF, or send it to your manager.</p>
       <Sheet open={open} onClose={() => setOpen(false)} title="Add commission">
         {jobs.length > 1 && <Chips label="Job" value={c.jobId || jobs[0].id} onChange={(v) => setC({ ...c, jobId: v })} options={jobs.map((j) => ({ value: j.id, label: j.name }))} />}
-        <div className="fields">
-          <Field label="Amount (R)"><input autoFocus inputMode="decimal" value={c.amount} onChange={(e) => setC({ ...c, amount: e.target.value })} placeholder="150" /></Field>
-          <Field label="Date"><input type="date" value={c.date} onChange={(e) => setC({ ...c, date: e.target.value })} /></Field>
-        </div>
+        <Field label="Amount (R)"><input autoFocus inputMode="decimal" value={c.amount} onChange={(e) => setC({ ...c, amount: e.target.value })} placeholder="150" /></Field>
+        <DateField label="Date" value={c.date} onChange={(v) => setC({ ...c, date: v })} />
         <Field label="For"><input value={c.note} onChange={(e) => setC({ ...c, note: e.target.value })} /></Field>
         <button className="btn btn--primary btn--block" onClick={saveC}>Add</button>
       </Sheet>
