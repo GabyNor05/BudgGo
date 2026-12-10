@@ -16,8 +16,13 @@
 .ts-info small, .ts-strip small, .ts-tiles small, .ts-bigtotals small { display: block; font-size: 6.5pt; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
 .ts-info b { font-size: 9.5pt; }
 .ts-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.ts-table th { text-align: left; font-size: 7.5pt; padding: 2.2mm 2.5mm; }
-.ts-table td { padding: 2mm 2.5mm; font-size: 9pt; }
+.ts-table th { text-align: left; font-size: 8pt; padding: 2.4mm 2.5mm; white-space: nowrap; }
+.ts-table td { padding: 2.4mm 2.5mm; font-size: 10pt; vertical-align: top; }
+.ts-table .ts-col-total { font-weight: 700; border-left: .75pt solid var(--sky); }
+.ts-table tfoot td { font-weight: 800; font-size: 10.5pt; padding: 3mm 2.5mm; border-top: 1.5pt solid var(--ink); background: var(--lychee); }
+.ts-table tfoot .ts-col-total { font-size: 12pt; }
+.ts-note { display: block; font-size: 7.5pt; color: var(--muted); }
+.ts-muted { color: var(--muted); font-style: italic; }
 .ts-table .r, .ts-week .r { text-align: right; }
 .ts-total { display: flex; justify-content: space-between; background: var(--lychee); padding: 2.5mm; font-weight: 700; }
 .ts-grow { flex: 1; }
@@ -28,6 +33,7 @@
 
 /* Classic */
 .ts-classic .ts-table thead th { background: var(--ink); color: #fff; }
+.ts-classic .ts-table .ts-col-total { background: rgba(107,177,173,.12); }
 .ts-classic .ts-table tbody tr:nth-child(even) { background: var(--bg); }
 /* Minimal */
 .ts-minimal { gap: 7mm; }
@@ -40,10 +46,14 @@
 .ts-banded { padding: 0; gap: 0; }
 .ts-band { background: var(--primary); color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 9mm 14mm; }
 .ts-band span { font-size: 9pt; opacity: .9; }
-.ts-strip { background: var(--lychee); display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; padding: 3mm 14mm; }
+.ts-strip { background: var(--lychee); display: flex; gap: 8mm; padding: 4mm 14mm; align-items: flex-end; }
+.ts-strip b { font-size: 11pt; }
+.ts-strip-total { margin-left: auto; text-align: right; } .ts-strip-total b { font-family: var(--font-head); font-size: 16pt; color: var(--primary); }
 .ts-body { padding: 6mm 14mm 10mm; display: flex; flex-direction: column; gap: 5mm; flex: 1; }
-.ts-banded .ts-table thead th { background: var(--sky); }
-.ts-banded .ts-table td { border-bottom: .75pt solid var(--sky); }
+.ts-banded .ts-table thead th { background: var(--primary); color: #fff; }
+.ts-banded .ts-table tbody tr:nth-child(even) td { background: var(--bg); }
+.ts-banded .ts-table tbody td { border-bottom: .5pt solid var(--lychee); }
+.ts-banded .ts-table tfoot td { background: var(--primary); color: #fff; border-top: 0; }
 .ts-approve { border: 1pt solid var(--primary); border-radius: 2mm; padding: 4mm; display: flex; flex-direction: column; gap: 2mm; }
 .ts-approve label { display: flex; align-items: center; gap: 2.5mm; font-size: 9pt; }
 .ts-box { width: 3.5mm; height: 3.5mm; border: 1pt solid var(--ink); display: inline-block; }

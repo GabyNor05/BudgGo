@@ -10,7 +10,7 @@ import { Budgie } from '../budgie/Budgie';
 export default function Home() {
   const s = useStore();
   const nav = useNavigate();
-  const plan = weekPlan(s.jobs, s.shifts, s.bills, s.pots, s.goals, s.debts, s.spends);
+  const plan = weekPlan(s.jobs, s.shifts, s.bills, s.pots, s.goals, s.debts, s.spends, s.extras);
   const [spendOpen, setSpendOpen] = useState(false);
   const [amt, setAmt] = useState('');
   const [note, setNote] = useState('');

@@ -18,7 +18,7 @@ export default function BeforeYouGo() {
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false });
   const start = useRef({ x: 0, y: 0 });
   const p = num(price);
-  const plan = weekPlan(s.jobs, s.shifts, s.bills, s.pots, s.goals, s.debts, s.spends);
+  const plan = weekPlan(s.jobs, s.shifts, s.bills, s.pots, s.goals, s.debts, s.spends, s.extras);
   const hourly = s.jobs.filter((j) => j.payType === 'hourly' && j.rate > 0).sort((a, b) => a.rate - b.rate);
   const after = plan.safeToSpend - p;
   const goal = s.goals[0];

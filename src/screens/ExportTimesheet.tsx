@@ -3,20 +3,21 @@ import { useStore } from '../lib/store';
 import type { Period, Template } from '../lib/types';
 import { Back, Chips, Field } from '../components/ui';
 import { periodRange } from './PrintTimesheet';
-import { shiftsIn, totals } from '../lib/calc';
+import { extrasIn, shiftsIn, totals } from '../lib/calc';
 import { fmtRange } from '../lib/dates';
 import { hrs, rand } from '../lib/money';
 import { toCSV, download } from '../lib/csv';
 
 export default function ExportTimesheet() {
   const nav = useNavigate();
-  const { exportPrefs: p, setExportPrefs: set, jobs, shifts, profile } = useStore();
+  const { exportPrefs: p, setExportPrefs: set, jobs, shifts, extras, profile } = useStore();
   const [from, to] = periodRange(p, shifts);
   const list = shiftsIn(shifts, from, to, p.jobIds);
-  const t = totals(list, jobs);
+  const ex = extrasIn(extras, from, to, p.jobIds);
+  const t = totals(list, jobs, ex);
   const toggleJob = (id: string) => set({ jobIds: p.jobIds.includes(id) ? p.jobIds.filter((x) => x !== id) : [...p.jobIds, id] });
 
-  const csv = () => download(`timesheet-${from}-to-${to}.csv`, toCSV(list, jobs, profile.name), 'text/csv');
+  const csv = () => download(`timesheet-${from}-to-${to}.csv`, toCSV(list, jobs, profile.name, ex), 'text/csv');
 
   return (
     <main className="screen screen--plain">
@@ -56,11 +57,11 @@ export default function ExportTimesheet() {
 
       <div className="card card--soft">
         <strong>{fmtRange(from, to)}</strong>
-        <span className="small muted">{list.length} shift{list.length === 1 ? '' : 's'} · {hrs(t.hours)} · {rand(t.pay)}</span>
+        <span className="small muted">{list.length} shift{list.length === 1 ? '' : 's'} · {hrs(t.hours)} · {rand(t.pay)}{t.commission ? ` + ${rand(t.commission)} commission` : ''} = <b>{rand(t.total)}</b></span>
       </div>
 
-      <button className="btn btn--primary btn--block" disabled={!list.length} onClick={() => nav('/print')}>Preview and print / save PDF</button>
-      <button className="btn btn--block" disabled={!list.length} onClick={csv}>Download CSV (spreadsheet)</button>
+      <button className="btn btn--primary btn--block" disabled={!list.length && !ex.length} onClick={() => nav('/print')}>Preview and print / save PDF</button>
+      <button className="btn btn--block" disabled={!list.length && !ex.length} onClick={csv}>Download CSV (spreadsheet)</button>
       <p className="small muted">We'll remember these choices for next time.</p>
     </main>
   );

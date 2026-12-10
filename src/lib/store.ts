@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Bill, Debt, Decision, ExportPrefs, Goal, Job, Pot, Profile, Shift, Spend } from './types';
+import type { Bill, Debt, Decision, ExportPrefs, Extra, Goal, Job, Pot, Profile, Shift, Spend } from './types';
 import { uid } from './money';
 import { today } from './dates';
 
@@ -12,6 +12,7 @@ export interface State {
   profile: Profile;
   jobs: Job[];
   shifts: Shift[];
+  extras: Extra[];
   bills: Bill[];
   pots: Pot[];
   goals: Goal[];
@@ -22,6 +23,7 @@ export interface State {
 
   setProfile: (p: Partial<Profile>) => void;
   upsert: <K extends Collection>(key: K, item: Item<K>) => void;
+  addMany: <K extends Collection>(key: K, items: Item<K>[]) => void;
   remove: (key: Collection, id: string) => void;
   addToGoal: (id: string, amount: number) => void;
   setExportPrefs: (p: Partial<ExportPrefs>) => void;
@@ -29,13 +31,14 @@ export interface State {
   resetAll: () => void;
 }
 
-type Collection = 'jobs' | 'shifts' | 'bills' | 'pots' | 'goals' | 'debts' | 'spends' | 'decisions';
+type Collection = 'jobs' | 'shifts' | 'extras' | 'bills' | 'pots' | 'goals' | 'debts' | 'spends' | 'decisions';
 type Item<K extends Collection> = State[K] extends (infer T)[] ? T : never;
 
 const initial = {
   profile: { name: '', onboarded: false, reminderTone: 'gentle' } as Profile,
   jobs: [] as Job[],
   shifts: [] as Shift[],
+  extras: [] as Extra[],
   bills: [] as Bill[],
   pots: [] as Pot[],
   goals: [] as Goal[],
@@ -53,6 +56,7 @@ export const useStore = create<State>()(
     (set) => ({
       ...initial,
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
+      addMany: (key, items) => set((s) => ({ [key]: [...(s[key] as unknown[]), ...items] } as Partial<State>)),
       upsert: (key, item) => set((s) => {
         const list = s[key] as { id: string }[];
         const it = item as unknown as { id: string };
@@ -67,7 +71,16 @@ export const useStore = create<State>()(
       importAll: (data) => set(() => ({ ...initial, ...data })),
       resetAll: () => set(() => ({ ...initial }))
     }),
-    { name: 'budggo-v1', version: 1 }
+    {
+      name: 'budggo-v1',
+      version: 2,
+      // v2: commission/tips (extras) + shift types per job
+      migrate: (old, v) => {
+        const st = old as Partial<State>;
+        if (v < 2) return { ...st, extras: st.extras ?? [], jobs: (st.jobs ?? []).map((j) => ({ ...j, shiftTypes: j.shiftTypes ?? [] })) } as State;
+        return st as State;
+      }
+    }
   )
 );
 

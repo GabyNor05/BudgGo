@@ -115,3 +115,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + 20px + var(--safe-b)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; z-index: 60; animation: up .2s; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ── Multi-day calendar (Log hours → Several days) ─────────────── */
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-head { border: 0; background: none; font-size: 12px; font-weight: 700; color: var(--primary); min-height: 32px; cursor: pointer; border-radius: 8px; }
+.cal-head:hover { background: var(--lychee); }
+.cal-day { min-height: 44px; border-radius: 12px; border: 1px solid var(--lychee); background: var(--surface); font-weight: 600; cursor: pointer; position: relative; font-variant-numeric: tabular-nums; }
+.cal-day.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.cal-day.has::after { content: ''; position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--cupid); }
+details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: '+ '; color: var(--primary); }
+details[open] > summary::before { content: '− '; }

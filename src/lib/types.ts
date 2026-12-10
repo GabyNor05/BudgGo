@@ -10,7 +10,14 @@ export interface Job {
   monthly: number;
   /** Usual hours a week, used to estimate income before shifts are logged */
   usualHours: number;
+  /** Shift presets, e.g. 4 h from 08:00. End time is worked out from these. */
+  shiftTypes?: ShiftType[];
 }
+
+export interface ShiftType { id: string; hours: number; start: string }
+
+/** Commission, tips or bonuses (e.g. Google review commission). Shown on timesheets. */
+export interface Extra { id: string; jobId: string; date: string; amount: number; note: string }
 
 export interface Shift {
   id: string;

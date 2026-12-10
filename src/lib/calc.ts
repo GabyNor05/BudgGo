@@ -1,4 +1,4 @@
-import type { Debt, Goal, Job, Pot, Shift, Spend, Bill } from './types';
+import type { Debt, Extra, Goal, Job, Pot, Shift, Spend, Bill } from './types';
 import { addDays, daysBetween, inRange, today, weekEnd, weekStart, monthsBetween, toISO, fromISO } from './dates';
 
 const WEEKS_PER_MONTH = 52 / 12; // 4.33
@@ -21,10 +21,34 @@ export const shiftsIn = (shifts: Shift[], from: string, to: string, jobIds: stri
     .filter((s) => inRange(s.date, from, to) && (jobIds.length === 0 || jobIds.includes(s.jobId)))
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
 
-export const totals = (list: Shift[], jobs: Job[]) => ({
-  hours: list.reduce((a, s) => a + shiftHours(s), 0),
-  pay: list.reduce((a, s) => a + shiftPay(s, jobs), 0)
-});
+export const extrasIn = (extras: Extra[], from: string, to: string, jobIds: string[] = []) =>
+  extras.filter((e) => inRange(e.date, from, to) && (jobIds.length === 0 || jobIds.includes(e.jobId))).sort((a, b) => a.date.localeCompare(b.date));
+
+export const totals = (list: Shift[], jobs: Job[], extras: Extra[] = []) => {
+  const hours = list.reduce((a, s) => a + shiftHours(s), 0);
+  const pay = list.reduce((a, s) => a + shiftPay(s, jobs), 0);
+  const commission = extras.reduce((a, e) => a + e.amount, 0);
+  return { hours, pay, commission, total: pay + commission };
+};
+
+/** End time from a start time and a length in hours (wraps past midnight) */
+export const endFrom = (start: string, hours: number, breakMin = 0) => {
+  const [h, m] = start.split(':').map(Number);
+  const t = (h * 60 + m + Math.round(hours * 60) + breakMin) % (24 * 60);
+  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+};
+
+/** Repeating shifts in history: same job + weekday + times, seen 2+ times. Used for quick bulk entry. */
+export const shiftPatterns = (shifts: Shift[]) => {
+  const map = new Map<string, { jobId: string; dow: number; start: string; end: string; breakMin: number; count: number }>();
+  for (const s of shifts) {
+    const dow = new Date(s.date + 'T00:00').getDay();
+    const k = `${s.jobId}|${dow}|${s.start}|${s.end}|${s.breakMin}`;
+    const cur = map.get(k);
+    map.set(k, cur ? { ...cur, count: cur.count + 1 } : { jobId: s.jobId, dow, start: s.start, end: s.end, breakMin: s.breakMin, count: 1 });
+  }
+  return [...map.values()].filter((p) => p.count >= 2).sort((a, b) => b.count - a.count).slice(0, 6);
+};
 
 /** Expected income for a normal week, from usual hours + salaries */
 export const expectedWeekly = (jobs: Job[]) =>
@@ -74,7 +98,7 @@ export interface Plan {
   weeklyGoalSaving: number;
 }
 
-export const weekPlan = (jobs: Job[], shifts: Shift[], bills: Bill[], pots: Pot[], goals: Goal[], debts: Debt[], spends: Spend[], ref = today()): Plan => {
+export const weekPlan = (jobs: Job[], shifts: Shift[], bills: Bill[], pots: Pot[], goals: Goal[], debts: Debt[], spends: Spend[], extras: Extra[] = [], ref = today()): Plan => {
   const from = weekStart(ref), to = weekEnd(ref);
   const expected = expectedWeekly(jobs);
   const weeklyIncome = expected * SAFE_BASELINE;
@@ -85,7 +109,7 @@ export const weekPlan = (jobs: Job[], shifts: Shift[], bills: Bill[], pots: Pot[
     debts.reduce((a, d) => a + d.payment, 0);
   const weeklyCommitments = monthly / WEEKS_PER_MONTH;
   const spentThisWeek = spends.filter((s) => inRange(s.date, from, to)).reduce((a, s) => a + s.amount, 0);
-  const earned = totals(shiftsIn(shifts, from, to), jobs).pay + jobs.filter((j) => j.payType !== 'hourly').reduce((a, j) => a + j.monthly / WEEKS_PER_MONTH, 0);
+  const earned = totals(shiftsIn(shifts, from, to), jobs, extrasIn(extras, from, to)).total + jobs.filter((j) => j.payType !== 'hourly').reduce((a, j) => a + j.monthly / WEEKS_PER_MONTH, 0);
   const weeklyGoalSaving = goals.reduce((a, g) => a + goalMonthly(g), 0) / WEEKS_PER_MONTH || weeklyIncome * 0.1;
   return {
     weeklyIncome,
